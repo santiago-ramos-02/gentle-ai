@@ -563,7 +563,7 @@ func isolatedImmutableTreeGitWithAttributesFile(ctx context.Context, repo string
 		return nil, "", func() error { return nil }, err
 	}
 	registerGitMemoIsolation(ctx, gitDir, identity.GitCommonDir)
-	cleanup := func() error { return os.RemoveAll(gitDir) }
+	cleanup := func() error { return removeAllRetrying(gitDir) }
 	fail := func(err error) ([]string, string, func() error, error) {
 		if cleanupErr := cleanup(); cleanupErr != nil {
 			err = errors.Join(err, fmt.Errorf("clean up isolated frozen candidate Git view: %w", cleanupErr))
