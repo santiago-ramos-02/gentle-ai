@@ -88,7 +88,7 @@ func plan(ctx context.Context, env *env, params planParams) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	questions, err := service.InstallQuestions(selection, current.BackgroundIntent, current.PiBackgroundIntent)
+	questions, err := service.InstallQuestions(selection, current.BackgroundIntent, current.PiBackgroundIntent, current.PiBackgroundDefaultOnApplied)
 	if err != nil {
 		return nil, errorf(CodeFailed, "resolve installer questions: %v", err)
 	}

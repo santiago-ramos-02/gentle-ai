@@ -30,7 +30,7 @@ const (
 // installer asks for selection. The background questions appear only when the
 // environment and prior state leave the choice unresolved, exactly when the
 // TUI shows its prompt.
-func InstallQuestions(selection model.Selection, priorOpenCode model.OpenCodeBackgroundIntent, priorPi model.PiBackgroundIntent) ([]InstallQuestion, error) {
+func InstallQuestions(selection model.Selection, priorOpenCode model.OpenCodeBackgroundIntent, priorPi model.PiBackgroundIntent, piDefaultOnApplied bool) ([]InstallQuestion, error) {
 	questions := []InstallQuestion{}
 	if AsksCommunityTools(selection) {
 		questions = append(questions, QuestionCommunityTools)
@@ -52,7 +52,7 @@ func InstallQuestions(selection model.Selection, priorOpenCode model.OpenCodeBac
 		}
 	}
 	if OffersPiBackground(selection) {
-		choice, err := ResolvePiBackgroundChoice(priorPi)
+		choice, err := ResolvePiBackgroundChoice(priorPi, piDefaultOnApplied)
 		if err != nil {
 			return nil, err
 		}
@@ -145,8 +145,8 @@ type PiBackgroundChoice struct {
 // ResolvePiBackgroundChoice resolves the environment and prior managed state
 // the way the installer does. Unmanaged auto stays auto: only managed on/off
 // decisions are projected for gentle-pi.
-func ResolvePiBackgroundChoice(prior model.PiBackgroundIntent) (PiBackgroundChoice, error) {
-	resolution, err := cli.ResolvePiBackgroundInteractive(prior)
+func ResolvePiBackgroundChoice(prior model.PiBackgroundIntent, defaultOnApplied bool) (PiBackgroundChoice, error) {
+	resolution, err := cli.ResolvePiBackgroundInteractive(prior, defaultOnApplied)
 	if err != nil {
 		return PiBackgroundChoice{}, err
 	}

@@ -219,7 +219,7 @@ func resolveBackground(request *service.InstallRequest, current state.InstallSta
 			}
 			request.PiBackground, request.PiBackgroundPersist = intent, intent
 		} else {
-			choice, err := service.ResolvePiBackgroundChoice(current.PiBackgroundIntent)
+			choice, err := service.ResolvePiBackgroundChoice(current.PiBackgroundIntent, current.PiBackgroundDefaultOnApplied)
 			if err != nil {
 				return invalidParams("%v", err)
 			}

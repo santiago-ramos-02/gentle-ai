@@ -88,9 +88,7 @@ func Install(homeDir string, request InstallRequest, onProgress pipeline.Progres
 			if request.OpenCodeBackgroundPersist != "" {
 				installState.BackgroundIntent = request.OpenCodeBackgroundPersist
 			}
-			if request.PiBackgroundPersist != "" {
-				installState.PiBackgroundIntent = request.PiBackgroundPersist
-			}
+			installState.RecordPiBackground(request.PiBackgroundPersist)
 			if writeErr := writeInstallState(homeDir, installState); writeErr != nil {
 				return fmt.Errorf("persist install state: %w", writeErr)
 			}

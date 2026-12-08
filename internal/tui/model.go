@@ -719,6 +719,10 @@ type Model struct {
 	// piPluginsBack is the screen ScreenPiPlugins was entered from, where Back returns.
 	piPluginsBack Screen
 
+	// piBackgroundDefaultOnApplied is the persisted state flag that a saved
+	// off was chosen after Pi background became on by default.
+	piBackgroundDefaultOnApplied bool
+
 	// SelectedBackup holds the manifest chosen on ScreenBackups, used by the
 	// restore confirmation and result screens.
 	SelectedBackup backup.Manifest
@@ -954,19 +958,20 @@ func NewModel(detection system.DetectionResult, version string, installState ...
 	service.RestoreModelAssignments(&selection, s)
 
 	return Model{
-		agentBuilderEngines:   detectAgentBuilderEngines(),
-		Screen:                ScreenWelcome,
-		Version:               version,
-		Selection:             selection,
-		Detection:             detection,
-		BackgroundIntent:      s.BackgroundIntent,
-		PiBackgroundIntent:    s.PiBackgroundIntent,
-		UninstallAgents:       agents,
-		UninstallComponents:   defaultUninstallComponents(),
-		UninstallEngramScope:  model.EngramUninstallScopeGlobal,
-		ReviewModeCwdFn:       os.Getwd,
-		ReviewModeStatusFn:    cli.ReviewModeStatus,
-		ReviewModeSetGlobalFn: cli.SetGlobalReviewMode,
+		agentBuilderEngines:          detectAgentBuilderEngines(),
+		Screen:                       ScreenWelcome,
+		Version:                      version,
+		Selection:                    selection,
+		Detection:                    detection,
+		BackgroundIntent:             s.BackgroundIntent,
+		PiBackgroundIntent:           s.PiBackgroundIntent,
+		piBackgroundDefaultOnApplied: s.PiBackgroundDefaultOnApplied,
+		UninstallAgents:              agents,
+		UninstallComponents:          defaultUninstallComponents(),
+		UninstallEngramScope:         model.EngramUninstallScopeGlobal,
+		ReviewModeCwdFn:              os.Getwd,
+		ReviewModeStatusFn:           cli.ReviewModeStatus,
+		ReviewModeSetGlobalFn:        cli.SetGlobalReviewMode,
 		Progress: NewProgressState([]string{
 			"Install dependencies",
 			"Configure selected agents",
@@ -2974,8 +2979,11 @@ func (m Model) confirmSelection() (tea.Model, tea.Cmd) {
 // unresolved. It mirrors the OpenCode gate and chains after it so both
 // prompts can appear in one review confirmation.
 func (m Model) continueToPiBackgroundOrInstall() (tea.Model, tea.Cmd) {
-	if m.shouldShowPiBackgroundScreen() {
-		resolution, err := cli.ResolvePiBackgroundInteractive(m.PiBackgroundIntent)
+	// A pending decision from this session (a prompt answer, or a decision an
+	// earlier pass already resolved to persist) is kept as is: re-resolving it
+	// against the init-time state flag would treat it as legacy state.
+	if m.shouldShowPiBackgroundScreen() && m.PiBackgroundPersist == "" {
+		resolution, err := cli.ResolvePiBackgroundInteractive(m.PiBackgroundIntent, m.piBackgroundDefaultOnApplied)
 		if err != nil {
 			m.Err = err
 			return m, nil
