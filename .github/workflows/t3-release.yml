@@ -55,6 +55,10 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           mkdir -p build dist
+          # Go ignores -X for a path that does not exist, so take the module path from go.mod
+          # and fail if the packages holding the variables moved.
+          module=$(go list -m)
+          go list "$module/internal/update" "$module/internal/agents/pi" > /dev/null
           for target in windows/amd64 windows/arm64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
             os=${target%/*}
             arch=${target#*/}
@@ -63,7 +67,7 @@ jobs:
             if [ "$os" = windows ]; then binary=gentle-ai.exe; fi
             mkdir -p "build/$name"
             CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -buildvcs=false \
-              -ldflags "-s -w -X main.version=$VERSION -X github.com/gentleman-programming/gentle-ai/v4/internal/update.forkRepository=$GITHUB_REPOSITORY -X github.com/gentleman-programming/gentle-ai/v4/internal/agents/pi.gentlePiSource=git:github.com/$GITHUB_REPOSITORY_OWNER/gentle-shell" \
+              -ldflags "-s -w -X main.version=$VERSION -X $module/internal/update.forkRepository=$GITHUB_REPOSITORY -X $module/internal/agents/pi.gentlePiSource=git:github.com/$GITHUB_REPOSITORY_OWNER/gentle-shell" \
               -o "build/$name/$binary" ./cmd/gentle-ai
             cp LICENSE README.md "build/$name/"
             # Updates download the .tar.gz; the .zip is for installing by hand on Windows.
