@@ -105,7 +105,7 @@ func TestReleasedOpenCodeCloseUpgradesAndUninstalls(t *testing.T) {
 					t.Fatalf("upgrade: changed=%t, err=%v", result.Changed, err)
 				}
 				upgraded := readPrompt()
-				for _, want := range []string{userText, strings.TrimSpace(orchestrator), strings.TrimSpace(agentguidance.InjectRemoteAuthorization(routing))} {
+				for _, want := range []string{userText, strings.TrimSpace(orchestrator), strings.TrimSpace(agentguidance.InjectRemoteAuthorization(routing + agentguidance.TaskLineFormat))} {
 					if strings.Count(upgraded, want) != 1 {
 						t.Fatal("upgrade did not preserve user text or replace each managed block exactly once")
 					}

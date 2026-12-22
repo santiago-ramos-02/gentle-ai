@@ -39,6 +39,7 @@ Users can set a due date on a todo and see which todos are overdue.
 - [x] **T1 — Store: accept dueDate.**
 - [X] **T2 — Store: set or clear it.**
 - [ ] **T3 — Overdue derivation.**
+- [ ] T4 (S2) inline · Reminder emails · dropped
 
 ## Next step
 

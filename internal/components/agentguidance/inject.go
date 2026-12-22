@@ -120,6 +120,7 @@ func InjectRoutingWithOptions(targetDir string, agent model.AgentID, options Rou
 	if err != nil {
 		return Result{}, err
 	}
+	rendered += taskLineFormat
 	if agent == model.AgentCodex {
 		if err := system.ValidateCodexHome(targetDir); err != nil {
 			return Result{}, err

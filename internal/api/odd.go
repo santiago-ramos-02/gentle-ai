@@ -16,6 +16,7 @@ var oddTasksDir = filepath.Join("odd", "tasks")
 
 var (
 	oddCheckbox = regexp.MustCompile(`^\s*[-*]\s+\[([ xX])\]`)
+	oddDropped  = regexp.MustCompile(`·\s*dropped\b`)
 	oddHeading  = regexp.MustCompile(`^#\s+(?:Feature:\s*)?(.+?)\s*$`)
 	oddSection  = regexp.MustCompile(`^##\s+(.+?)\s*$`)
 )
@@ -98,6 +99,9 @@ func readOddFeature(path string) (oddFeature, error) {
 			continue
 		}
 		if match := oddCheckbox.FindStringSubmatch(line); match != nil {
+			if oddDropped.MatchString(line) {
+				continue
+			}
 			feature.TasksTotal++
 			if match[1] != " " {
 				feature.TasksDone++

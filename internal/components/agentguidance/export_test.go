@@ -6,6 +6,9 @@ import "github.com/gentleman-programming/gentle-ai/v5/internal/model"
 // explicitly through RoutingOptions.ReviewContract / RenderOrchestratorWithSource;
 // these helpers let tests render with the package-level fallback.
 
+// TaskLineFormat is the section installation adds after the routing text.
+const TaskLineFormat = taskLineFormat
+
 // SetReviewContractSource sets the package-level fallback used only when a
 // caller supplies no source of its own. Production callers pass the source
 // explicitly (RoutingOptions.ReviewContract); the fallback exists so tests can
