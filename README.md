@@ -332,6 +332,7 @@ To go back to the official release, install it from [Gentleman-Programming/gentl
 | **[Engram](docs/engram.md)** · **[Components](docs/components.md)** | Memory commands, skills, presets and personas |
 | **[Contributing](CONTRIBUTING.md)** · **[Codebase Guide](docs/CODEBASE-GUIDE.md)** | Extend or contribute |
 | **[Telemetry](docs/telemetry.md)** | What we count, and how to turn it off |
+| **[Code signing policy](docs/code-signing-policy.md)** · **[Privacy](docs/privacy.md)** | Who approves signed Windows releases, and what Gentle AI sends over the network |
 
 <div align="right"><a href="#top">Back to top</a></div>
 
