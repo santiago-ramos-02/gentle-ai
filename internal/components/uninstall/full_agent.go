@@ -3,20 +3,12 @@ package uninstall
 import (
 	"os"
 	"path/filepath"
-	"slices"
 
 	"github.com/gentleman-programming/gentle-ai/v5/internal/agents"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/components/agentguidance"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/components/reviewassets"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/model"
 )
-
-// agentOnlySections are the instruction sections Gentle AI writes for an agent
-// itself rather than for a component: the orchestrator and routing guidance
-// every configured agent receives, the retired SDD orchestrator, and the
-// CodeGraph guidance. Only removing Gentle AI from the agent entirely takes
-// them out.
-var agentOnlySections = []string{"orchestrator", "agent-routing", "sdd-orchestrator", "codegraph-guidance"}
 
 // fullAgentOperations undoes what installing Gentle AI into an agent adds
 // outside its components: the guidance sections in its instructions file and
@@ -32,9 +24,10 @@ func fullAgentOperations(adapter agents.Adapter, homeDir string, footprint bool)
 	ops := []operation{}
 	targets := []string{}
 	if adapter.SupportsSystemPrompt() && (footprint || adapter.Agent() != model.AgentClaudeCode) {
-		sections := agentOnlySections
-		if !footprint {
-			sections = slices.DeleteFunc(slices.Clone(sections), func(name string) bool { return name == "agent-routing" })
+		sections := []string{"orchestrator", "sdd-orchestrator"}
+		if footprint {
+			// A real uninstall handles CodeGraph separately after checking for other agents sharing the prompt.
+			sections = append(sections, "agent-routing", "codegraph-guidance")
 		}
 		path := adapter.SystemPromptFile(homeDir)
 		targets = append(targets, path)
