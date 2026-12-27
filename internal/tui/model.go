@@ -32,7 +32,6 @@ import (
 	"github.com/gentleman-programming/gentle-ai/v5/internal/pipeline"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/planner"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/reviewtransaction"
-	"github.com/gentleman-programming/gentle-ai/v5/internal/service"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/shellinstaller"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/state"
 	"github.com/gentleman-programming/gentle-ai/v5/internal/statecoord"
@@ -962,9 +961,6 @@ func NewModel(detection system.DetectionResult, version string, installState ...
 		CodexServiceTier:        validCodexServiceTier(s.CodexServiceTier),
 		CodexManagedServiceTier: validCodexServiceTier(s.CodexServiceTier),
 	}
-	// Every agent's persisted model choices seed the selection, so an install
-	// republishes them instead of clearing the ones this session never edits.
-	service.RestoreModelAssignments(&selection, s)
 
 	return Model{
 		agentBuilderEngines:          detectAgentBuilderEngines(),

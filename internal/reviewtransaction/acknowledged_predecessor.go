@@ -204,7 +204,6 @@ func acknowledgedBoundaryCommit(ctx context.Context, repo string, live Snapshot,
 		// the live content, so there is no delta to classify.
 		return confirm(AcknowledgedBoundary{Commit: ancestor.commit, Tree: ancestor.tree, Passive: true}, true, nil)
 	}
-	// guard:population acknowledged-passive-delta too-loose: only a committed HEAD base-diff whose first-parent boundary is reached by contiguous, exact consumed identities from the same base tree is reported; the shared risk assessor classifies the remaining delta, and lookup failures keep the offer
 	// A delta that was itself reviewed as a range, such as the workspace
 	// candidate committed afterwards, leaves nothing unreviewed.
 	passive := acknowledgedCandidate(consumed, live.Projection, ancestor.tree, live.CandidateTree, deltaPaths)
@@ -214,6 +213,7 @@ func acknowledgedBoundaryCommit(ctx context.Context, repo string, live Snapshot,
 			return AcknowledgedBoundary{}, false, err
 		}
 	}
+	// guard:population acknowledged-passive-delta too-loose: only a committed HEAD base-diff whose first-parent boundary is reached by contiguous, exact consumed identities from the same base tree is reported; the shared risk assessor classifies the remaining delta, and lookup failures keep the offer
 	return confirm(AcknowledgedBoundary{
 		Commit: ancestor.commit, Tree: ancestor.tree,
 		DeltaPaths: deltaPaths, Passive: passive,
@@ -323,6 +323,6 @@ func (b SnapshotBuilder) passiveDelta(ctx context.Context, live Snapshot, fromTr
 	if err != nil {
 		return false, err
 	}
-	// guard:population acknowledged-passive-delta too-loose: only a committed HEAD base-diff whose nearest acknowledged first-parent split (exact recomputed identity of a base-diff or its content-equivalent workspace candidate) leaves a low-risk passive remainder; code, tests, configuration, operational markdown, and any lookup failure keep the review offer
+	// guard:population acknowledged-passive-remainder too-loose: only a committed HEAD base-diff whose nearest acknowledged first-parent split (exact recomputed identity of a base-diff or its content-equivalent workspace candidate) leaves a low-risk passive remainder; code, tests, configuration, operational markdown, and any lookup failure keep the review offer
 	return assessment.Level == RiskLow, nil
 }
