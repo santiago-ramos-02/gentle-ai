@@ -94,7 +94,7 @@ func TestOrchestratorModuleBudgetClaudeGlobal(t *testing.T) {
 		t.Fatalf("default install wrote %v, want only CLAUDE.md", monoResult.Files)
 	}
 	mono := read(monoResult.Files[0])
-	if normalized := strings.ReplaceAll(mono, home, "~"); len(normalized) != want.Installed[0].Bytes || sha256Hex(normalized) != want.Installed[0].SHA256 {
+	if normalized := upstreamGuidance(model.AgentClaudeCode, strings.ReplaceAll(mono, home, "~")); len(normalized) != want.Installed[0].Bytes || sha256Hex(normalized) != want.Installed[0].SHA256 {
 		t.Fatalf("default Claude monolith is %d bytes, baseline %d; the baseline must stay unchanged", len(normalized), want.Installed[0].Bytes)
 	}
 

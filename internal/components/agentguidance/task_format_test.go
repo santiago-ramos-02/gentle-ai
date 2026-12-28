@@ -10,6 +10,22 @@ import (
 	"github.com/gentleman-programming/gentle-ai/v5/internal/model"
 )
 
+// upstreamGuidance undoes this fork's edits to default guidance, so upstream's byte
+// baselines keep checking everything else without a fork copy that would conflict on
+// every sync: the task line format, and Claude Code's named ODD agents (claude_odd.go)
+// where upstream passes model and effort per Agent call.
+func upstreamGuidance(agent model.AgentID, content string) string {
+	if agent != model.AgentClaudeCode {
+		return strings.Replace(content, agentguidance.TaskLineFormat, "", 1)
+	}
+	return strings.NewReplacer(
+		agentguidance.TaskLineFormat, "\n\n### Claude ODD worker assignments\n\nUse the selected role’s values as native Agent `model` and `effort` for ODD, not RDD. Omit `effort` for `default` or when Agent lacks it (requires Claude Code 2.1.292+). General delegation fills only unassigned roles.\n\n"+
+			model.RenderClaudeODDAssignments(nil, nil),
+		"`odd-explorer`, `odd-worker`, and `odd-verify` run as installed named agents: delegate each class to its agent as the Agent tool's `subagent_type`, and the agent carries the model and effort chosen for it. Follow the installed routing table for which classes have an agent; any other delegation uses the general-purpose agent.",
+		"`odd-explorer`, `odd-worker`, and `odd-verify` are worker classes, not installed named agents. Follow the Claude ODD worker assignments table for Agent tool `model` and `effort`, including when to omit `effort`.",
+	).Replace(content)
+}
+
 // Every agent that receives the ODD rules also receives the one shape its task
 // lines must have, exactly once, however many times it is installed.
 func TestInstalledRoutingShowsTheTaskLineFormatOnce(t *testing.T) {

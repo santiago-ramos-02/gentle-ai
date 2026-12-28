@@ -155,7 +155,7 @@ func installedFiles(t *testing.T, input moduleVariantInput) []installedGuidance 
 			content = settings.Agent[opencodedefault.ManagedAgent].Prompt
 			rel += "#agent." + opencodedefault.ManagedAgent + ".prompt"
 		}
-		content = strings.ReplaceAll(content, root, "~")
+		content = upstreamGuidance(input.agent, strings.ReplaceAll(content, root, "~"))
 		files = append(files, installedGuidance{Path: "~" + rel, Bytes: len(content), SHA256: sha256Hex(content)})
 	}
 	return files
@@ -184,6 +184,7 @@ func TestOrchestratorModuleBaseline(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			raw, rendered = upstreamGuidance(input.agent, raw), upstreamGuidance(input.agent, rendered)
 			variant := moduleVariant{
 				ID: input.id, Asset: input.asset, RDD: model.SupportsReceiptDrivenDevelopment(input.agent),
 				RawBytes: len(raw), RawSHA256: sha256Hex(raw),
